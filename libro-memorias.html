@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#1A1208" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Memorias" />
+<title>Libro de Memorias</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📖</text></svg>" />
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --gold:#E0A020;--gold-light:#F5C842;--gold-pale:#2A2010;--gold-warm:#2E2208;
+  --bg:#1A1208;--bg-dark:#100B03;--bg-darker:#0D0802;
+  --card:#1E160A;--border:rgba(224,160,32,0.18);
+  --text:#F5E6C8;--muted:#9A8060;--muted2:#6A5040;
+  --shadow:0 2px 16px rgba(0,0,0,0.5);--r:16px;--rs:10px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+html,body{background:var(--bg);}
+body{font-family:'Lato',sans-serif;color:var(--text);min-height:100vh;overscroll-behavior-y:none;}
+.app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;position:relative;}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,#080502,#1A0E04,#2A1A08);padding:calc(14px + var(--safe-top)) 16px 12px;border-bottom:1px solid rgba(224,160,32,0.3);position:sticky;top:0;z-index:50;}
+.header-inner{display:flex;align-items:center;justify-content:space-between;}
+.header-left{display:flex;align-items:center;gap:10px;}
+.header-icon{font-size:24px;filter:drop-shadow(0 2px 8px rgba(224,160,32,0.6));}
+.header-title{font-family:'Playfair Display',serif;font-size:17px;color:var(--gold-light);font-weight:700;line-height:1.1;}
+.header-sub{font-size:10px;color:rgba(224,160,32,0.5);letter-spacing:1px;text-transform:uppercase;margin-top:1px;}
+.mode-toggle{display:flex;background:rgba(0,0,0,0.4);border-radius:30px;padding:3px;border:1px solid rgba(224,160,32,0.3);}
+.mode-btn{padding:8px 14px;border-radius:24px;border:none;cursor:pointer;font-family:'Lato',sans-serif;font-size:13px;font-weight:700;transition:all .2s;background:transparent;color:rgba(224,160,32,0.45);min-height:36px;}
+.mode-btn.active{background:var(--gold);color:#080502;}
+
+/* STATUS BAR */
+.status-bar{display:flex;align-items:center;gap:6px;padding:6px 16px;background:var(--bg-darker);border-bottom:1px solid rgba(224,160,32,0.1);font-size:10px;color:var(--muted);overflow-x:auto;white-space:nowrap;}
+.status-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.status-dot.ok{background:#66BB6A;} .status-dot.warn{background:var(--gold);animation:pulse 1s infinite;} .status-dot.off{background:#555;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.sync-btn-small{margin-left:auto;padding:5px 10px;border:1px solid rgba(224,160,32,0.3);border-radius:20px;background:transparent;color:var(--gold);cursor:pointer;font-size:10px;font-weight:700;flex-shrink:0;min-height:30px;}
+.sync-btn-small:active{background:var(--gold);color:#080502;}
+
+/* MAIN CONTENT AREA */
+.main{flex:1;overflow-y:auto;padding-bottom:calc(78px + var(--safe-bottom));}
+.content{padding:14px 16px 0;}
+
+/* BOTTOM NAV (mobile tabs) */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;max-width:520px;margin:0 auto;background:var(--bg-darker);border-top:1px solid rgba(224,160,32,0.18);display:flex;padding-bottom:var(--safe-bottom);z-index:100;box-shadow:0 -4px 20px rgba(0,0,0,0.4);}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 2px 8px;border:none;background:transparent;cursor:pointer;color:var(--muted);transition:all .15s;min-height:60px;}
+.nav-btn.active{color:var(--gold-light);}
+.nav-icon{font-size:21px;line-height:1;}
+.nav-label{font-size:9.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;}
+.nav-btn.active .nav-icon{transform:translateY(-1px) scale(1.08);}
+
+/* SECTION CARD */
+.section-card{background:var(--card);border-radius:var(--r);border:1px solid var(--border);padding:16px;box-shadow:var(--shadow);margin-bottom:14px;}
+.section-title{font-family:'Playfair Display',serif;font-size:16px;color:var(--gold-light);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+
+/* TYPE GRID - tactil grande */
+.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.type-chip{border:1.5px solid rgba(224,160,32,0.15);border-radius:12px;padding:12px 6px;cursor:pointer;text-align:center;transition:all .15s;background:#150F04;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.type-chip:active{transform:scale(0.96);}
+.type-chip.selected{border-color:var(--gold);background:var(--gold-warm);box-shadow:0 0 0 1px var(--gold);}
+.chip-icon{font-size:22px;display:block;}
+.chip-label{font-size:10px;font-weight:700;color:var(--muted);margin-top:4px;}
+.type-chip.selected .chip-label{color:var(--gold-light);}
+
+/* FORM ELEMENTS - mas grandes para tactil */
+.form-row{margin-bottom:13px;}
+.form-label{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px;display:block;}
+.form-input,.form-textarea,.form-select{width:100%;border:1.5px solid rgba(224,160,32,0.18);border-radius:var(--rs);padding:13px 14px;font-family:'Lato',sans-serif;font-size:15px;color:var(--text);background:#120D04;outline:none;transition:border-color .2s;resize:none;min-height:48px;}
+.form-input:focus,.form-textarea:focus,.form-select:focus{border-color:var(--gold);background:#1A1207;}
+.form-input::placeholder,.form-textarea::placeholder{color:#4A3520;}
+.form-textarea{line-height:1.6;}
+.form-textarea.tall{min-height:120px;}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px;}
+
+/* SPECIAL PANELS */
+.special-panel{display:none;animation:fadeIn .2s;}
+.special-panel.visible{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.panel-header{font-size:11px;font-weight:700;color:var(--gold);letter-spacing:.6px;text-transform:uppercase;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid rgba(224,160,32,0.15);}
+
+/* FOTO */
+.foto-tabs{display:flex;gap:6px;margin-bottom:10px;}
+.foto-tab{flex:1;padding:10px;border:1.5px solid rgba(224,160,32,0.2);border-radius:var(--rs);background:#150F04;cursor:pointer;font-size:12px;font-weight:700;color:var(--muted);text-align:center;transition:all .15s;min-height:44px;}
+.foto-tab.active{border-color:var(--gold);background:var(--gold-warm);color:var(--gold-light);}
+.foto-upload-area{border:2px dashed rgba(224,160,32,0.25);border-radius:var(--rs);padding:24px 16px;text-align:center;cursor:pointer;background:#0D0802;}
+.foto-upload-area:active{border-color:var(--gold);}
+.foto-upload-area input{display:none;}
+.foto-preview{position:relative;display:inline-block;margin-top:10px;width:100%;}
+.foto-preview img{max-width:100%;max-height:200px;border-radius:var(--rs);border:1px solid rgba(224,160,32,0.25);display:block;margin:0 auto;}
+.foto-preview-remove{position:absolute;top:-8px;right:6px;width:28px;height:28px;border-radius:50%;background:#C62828;border:none;color:white;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;font-weight:700;}
+.link-row{display:flex;gap:8px;align-items:center;}
+.link-input{flex:1;border:1.5px solid rgba(224,160,32,0.18);border-radius:var(--rs);padding:12px 13px;font-family:'Lato',sans-serif;font-size:14px;color:var(--text);background:#0D0802;outline:none;min-height:46px;}
+.link-input::placeholder{color:#4A3520;}
+.link-btn{padding:12px 16px;border:1.5px solid var(--gold);border-radius:var(--rs);background:transparent;color:var(--gold);cursor:pointer;font-size:13px;font-weight:700;white-space:nowrap;min-height:46px;}
+.link-btn:active{background:var(--gold);color:#080502;}
+.link-preview{margin-top:10px;padding:10px 12px;background:#0D0802;border:1px solid rgba(224,160,32,0.2);border-radius:var(--rs);font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;}
+.link-preview-remove{margin-left:auto;cursor:pointer;color:#EF5350;font-size:18px;background:none;border:none;padding:4px;}
+
+/* AUDIO */
+.audio-record-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px;border-radius:var(--rs);border:none;cursor:pointer;font-family:'Lato',sans-serif;font-size:15px;font-weight:700;transition:all .15s;width:100%;min-height:56px;}
+.audio-record-btn.idle{background:rgba(224,160,32,0.15);color:var(--gold);border:1.5px solid rgba(224,160,32,0.3);}
+.audio-record-btn.recording{background:rgba(239,83,80,0.2);color:#EF9A9A;border:1.5px solid #EF5350;animation:recPulse 1.5s infinite;}
+@keyframes recPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,83,80,0.3)}50%{box-shadow:0 0 0 8px rgba(239,83,80,0)}}
+.audio-record-btn.done{background:rgba(102,187,106,0.15);color:#A5D6A7;border:1.5px solid #66BB6A;}
+.rec-dot{width:11px;height:11px;border-radius:50%;background:currentColor;}
+.audio-timer{text-align:center;font-size:24px;font-weight:700;color:var(--gold-light);font-family:'Playfair Display',serif;letter-spacing:2px;margin-bottom:10px;}
+.waveform{height:42px;background:#0D0802;border-radius:var(--rs);border:1px solid rgba(224,160,32,0.1);display:flex;align-items:center;justify-content:center;gap:2px;padding:0 8px;overflow:hidden;margin-bottom:10px;}
+.wave-bar{width:3px;background:var(--gold);border-radius:2px;opacity:.6;transition:height .1s;}
+.audio-action-row{display:flex;gap:8px;margin-top:10px;}
+.audio-action-btn{flex:1;padding:12px;border:1.5px solid rgba(224,160,32,0.2);border-radius:var(--rs);background:#150F04;cursor:pointer;font-size:12px;font-weight:700;color:var(--muted);transition:all .15s;min-height:46px;}
+.audio-action-btn:active{border-color:var(--gold);color:var(--gold-light);}
+.audio-action-btn.danger:active{border-color:#EF5350;color:#EF9A9A;}
+
+/* AI SECTION */
+.ai-section{background:#0D0802;border:1px solid rgba(224,160,32,0.15);border-radius:var(--rs);padding:14px;margin-bottom:13px;}
+.ai-section-title{font-size:11px;font-weight:700;color:var(--gold);letter-spacing:.6px;text-transform:uppercase;margin-bottom:8px;}
+.ai-key-warning{font-size:11px;color:#FFB74D;margin-bottom:10px;line-height:1.5;padding:8px 10px;background:rgba(255,183,77,0.08);border-radius:8px;border-left:2px solid rgba(255,183,77,0.4);}
+.ai-row{display:flex;gap:7px;flex-wrap:wrap;}
+.ai-btn{flex:1;min-width:90px;padding:11px 8px;border:1.5px solid rgba(224,160,32,0.3);border-radius:var(--rs);background:#150F04;cursor:pointer;font-size:12px;font-weight:700;color:var(--gold);transition:all .15s;display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;}
+.ai-btn:active{background:var(--gold-pale);}
+.ai-btn:disabled{opacity:.4;}
+.ai-status{font-size:12px;color:#66BB6A;font-style:italic;padding:4px 0;min-height:18px;margin-top:6px;}
+
+/* SAVE BUTTON */
+.save-btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--gold),#C07818);color:#080502;border:none;border-radius:var(--rs);cursor:pointer;font-family:'Playfair Display',serif;font-size:16px;font-weight:700;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;min-height:54px;}
+.save-btn:active{transform:scale(0.98);}
+.save-btn:disabled{opacity:.5;}
+
+/* STATS */
+.stats-bar{display:flex;border-radius:var(--rs);overflow:hidden;border:1px solid var(--border);margin-bottom:14px;}
+.stat-item{flex:1;text-align:center;padding:12px 4px;background:var(--card);border-right:1px solid rgba(224,160,32,0.1);}
+.stat-item:last-child{border-right:none;}
+.stat-num{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--gold);}
+.stat-lbl{font-size:9px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-top:2px;}
+
+/* LIST/SEARCH */
+.list-header{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.search-input{flex:1;border:1.5px solid rgba(224,160,32,0.18);border-radius:30px;padding:12px 16px;font-family:'Lato',sans-serif;font-size:14px;background:var(--card);outline:none;color:var(--text);min-height:46px;}
+.search-input:focus{border-color:var(--gold);}
+.search-input::placeholder{color:#4A3520;}
+.filter-select{border:1.5px solid rgba(224,160,32,0.18);border-radius:30px;padding:12px 12px;font-family:'Lato',sans-serif;font-size:13px;background:var(--card);color:var(--muted);outline:none;cursor:pointer;min-height:46px;}
+.filter-select option{background:#1A1208;}
+
+.empty-state{text-align:center;padding:50px 24px;color:var(--muted);}
+.empty-icon{font-size:44px;display:block;margin-bottom:10px;opacity:.35;}
+.empty-text{font-family:'Playfair Display',serif;font-size:15px;}
+
+/* MEMORY CARDS */
+.memory-card{background:var(--card);border-radius:var(--r);border:1px solid var(--border);padding:14px 14px 14px 18px;margin-bottom:10px;box-shadow:var(--shadow);transition:all .15s;position:relative;overflow:hidden;cursor:pointer;}
+.memory-card:active{transform:scale(0.99);}
+.card-top{display:flex;align-items:flex-start;gap:10px;}
+.card-badge{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;}
+.card-meta{flex:1;min-width:0;}
+.card-title{font-family:'Playfair Display',serif;font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.card-date{font-size:11px;color:var(--muted);}
+.card-type-lbl{font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-top:2px;}
+.card-content{font-size:13px;color:var(--muted2);margin-top:9px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.card-sub{font-size:11px;color:var(--muted);margin-top:5px;display:flex;flex-wrap:wrap;gap:5px;}
+.card-sub-item{background:rgba(224,160,32,0.08);border:1px solid rgba(224,160,32,0.15);border-radius:20px;padding:3px 9px;font-size:10px;}
+.card-media-img{width:100%;max-height:160px;object-fit:cover;border-radius:var(--rs);border:1px solid rgba(224,160,32,0.15);margin-top:9px;}
+.card-actions{display:flex;gap:6px;margin-top:10px;justify-content:flex-end;}
+.card-act{padding:7px 13px;border-radius:20px;border:1px solid rgba(224,160,32,0.18);background:#150F04;cursor:pointer;font-size:11px;font-weight:700;color:var(--muted);min-height:36px;}
+.card-act.danger:active{background:#2A0808;border-color:#C62828;color:#EF9A9A;}
+.fav-btn{font-size:18px;cursor:pointer;background:none;border:none;padding:6px;opacity:.3;transition:all .15s;}
+.fav-btn.active{opacity:1;}
+
+/* TIMELINE */
+.tl-year{display:flex;align-items:center;gap:10px;margin:18px 0 12px;}
+.tl-year-lbl{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--gold);white-space:nowrap;}
+.tl-line{flex:1;height:1px;background:linear-gradient(to right,rgba(224,160,32,0.4),transparent);}
+.tl-item{display:flex;gap:12px;margin-bottom:14px;padding-left:4px;}
+.tl-dot-col{display:flex;flex-direction:column;align-items:center;flex-shrink:0;}
+.tl-dot{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;border:2px solid rgba(224,160,32,0.35);background:var(--card);}
+.tl-vline{flex:1;width:2px;background:linear-gradient(to bottom,rgba(224,160,32,0.25),transparent);margin-top:3px;min-height:24px;}
+.tl-content{flex:1;background:var(--card);border-radius:var(--rs);border:1px solid var(--border);padding:12px 14px;cursor:pointer;transition:all .15s;margin-bottom:3px;}
+.tl-title{font-family:'Playfair Display',serif;font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.tl-date{font-size:11px;color:var(--muted);margin-bottom:4px;}
+.tl-text{font-size:12px;color:var(--muted2);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+
+/* CHAT */
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 230px);min-height:400px;}
+.chat-header{background:var(--card);border-radius:var(--r) var(--r) 0 0;border:1px solid var(--border);border-bottom:none;padding:13px 16px;display:flex;align-items:center;gap:10px;}
+.chat-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#C07818);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.chat-header-name{font-family:'Playfair Display',serif;font-size:14px;color:var(--text);font-weight:600;}
+.chat-header-sub{font-size:10px;color:var(--muted);margin-top:1px;}
+.chat-mode-badge{margin-left:auto;padding:4px 10px;border-radius:20px;font-size:10px;font-weight:700;}
+.chat-mode-badge.papa{background:rgba(224,160,32,0.15);color:var(--gold);border:1px solid rgba(224,160,32,0.3);}
+.chat-mode-badge.hijo{background:rgba(102,187,106,0.12);color:#81C784;border:1px solid rgba(102,187,106,0.3);}
+.chat-messages{flex:1;overflow-y:auto;background:var(--bg-dark);border:1px solid var(--border);border-top:none;border-bottom:none;padding:12px;display:flex;flex-direction:column;gap:10px;}
+.msg{display:flex;gap:8px;max-width:90%;}
+.msg.user{align-self:flex-end;flex-direction:row-reverse;}
+.msg.assistant{align-self:flex-start;}
+.msg-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;margin-top:2px;}
+.msg.user .msg-avatar{background:rgba(224,160,32,0.15);border:1px solid rgba(224,160,32,0.3);}
+.msg.assistant .msg-avatar{background:linear-gradient(135deg,#2A1A08,#3A2510);border:1px solid rgba(224,160,32,0.25);}
+.msg-bubble{padding:10px 13px;border-radius:13px;font-size:13px;line-height:1.6;}
+.msg.user .msg-bubble{background:var(--gold-warm);border:1px solid rgba(224,160,32,0.25);color:var(--text);border-radius:13px 13px 4px 13px;}
+.msg.assistant .msg-bubble{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:13px 13px 13px 4px;}
+.msg-bubble em{color:var(--gold-light);font-style:italic;}
+.msg-time{font-size:10px;color:var(--muted);margin-top:3px;}
+.typing-indicator{display:flex;align-items:center;gap:4px;padding:10px 13px;background:var(--card);border:1px solid var(--border);border-radius:13px 13px 13px 4px;width:fit-content;}
+.typing-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);opacity:.4;animation:typing .9s infinite;}
+.typing-dot:nth-child(2){animation-delay:.15s;}.typing-dot:nth-child(3){animation-delay:.3s;}
+@keyframes typing{0%,60%,100%{opacity:.4;transform:scale(1)}30%{opacity:1;transform:scale(1.2)}}
+.chat-input-area{background:var(--card);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r) var(--r);padding:10px;}
+.chat-suggestions{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.suggestion-chip{padding:6px 11px;border-radius:20px;border:1px solid rgba(224,160,32,0.22);background:#150F04;cursor:pointer;font-size:11px;color:var(--muted);white-space:nowrap;min-height:32px;display:flex;align-items:center;}
+.chat-input-row{display:flex;gap:8px;align-items:flex-end;}
+.chat-textarea{flex:1;border:1.5px solid rgba(224,160,32,0.2);border-radius:12px;padding:11px 13px;font-family:'Lato',sans-serif;font-size:14px;color:var(--text);background:#120D04;outline:none;resize:none;max-height:100px;line-height:1.5;min-height:44px;}
+.chat-textarea:focus{border-color:var(--gold);}
+.chat-textarea::placeholder{color:#4A3520;}
+.chat-send{width:44px;height:44px;border-radius:50%;background:var(--gold);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.chat-send:disabled{opacity:.4;}
+
+/* CONFIG */
+.config-block{background:var(--card);border-radius:var(--r);border:1px solid var(--border);padding:16px;box-shadow:var(--shadow);margin-bottom:14px;}
+.config-block-title{font-family:'Playfair Display',serif;font-size:15px;color:var(--gold-light);margin-bottom:4px;display:flex;align-items:center;gap:8px;}
+.config-block-desc{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.6;}
+.config-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(224,160,32,0.07);gap:10px;}
+.config-row:last-child{border-bottom:none;}
+.config-row-label{font-size:13px;color:var(--text);}
+.config-row-desc{font-size:11px;color:var(--muted);margin-top:2px;}
+.config-action-btn{padding:10px 16px;border:1.5px solid var(--gold);border-radius:20px;background:transparent;color:var(--gold);cursor:pointer;font-size:12px;font-weight:700;white-space:nowrap;transition:all .15s;min-height:40px;}
+.config-action-btn.primary{background:var(--gold);color:#080502;}
+.config-action-btn.danger{border-color:#EF5350;color:#EF9A9A;}
+.config-action-btn.danger:active{background:#EF5350;color:#fff;}
+
+.access-card{background:#0A1A0A;border:1px solid rgba(102,187,106,0.25);border-radius:var(--rs);padding:14px;margin-top:10px;}
+.access-card-title{font-size:12px;font-weight:700;color:#81C784;margin-bottom:8px;}
+.access-email-display{font-size:14px;color:var(--text);font-weight:700;margin-bottom:8px;word-break:break-all;}
+.access-date{font-size:10px;color:var(--muted);}
+.access-actions{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap;}
+.email-input-row{display:flex;gap:8px;align-items:center;margin-top:8px;}
+.email-input-row input{flex:1;}
+
+/* GEMINI KEY INPUT */
+.key-input-row{display:flex;gap:8px;align-items:center;margin-top:8px;}
+.key-input-row input{flex:1;font-family:monospace;font-size:13px;}
+.key-status{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:var(--rs);margin-top:10px;font-size:12px;}
+.key-status.ok{background:rgba(102,187,106,0.1);border:1px solid rgba(102,187,106,0.3);color:#A5D6A7;}
+.key-status.missing{background:rgba(255,183,77,0.08);border:1px solid rgba(255,183,77,0.25);color:#FFCC80;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;align-items:flex-end;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#1A1208;border:1px solid rgba(224,160,32,0.22);border-radius:18px 18px 0 0;max-width:520px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 -10px 40px rgba(0,0,0,.7);padding-bottom:var(--safe-bottom);}
+.modal-header{padding:18px 18px 12px;border-bottom:1px solid rgba(224,160,32,0.1);display:flex;align-items:center;gap:10px;}
+.modal-icon{font-size:24px;}
+.modal-title{font-family:'Playfair Display',serif;font-size:16px;color:var(--text);}
+.modal-date{font-size:11px;color:var(--muted);margin-top:2px;}
+.modal-body{padding:16px 18px;}
+.modal-text{font-size:14px;color:var(--text);line-height:1.8;white-space:pre-wrap;}
+.modal-detail-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+.modal-detail-chip{background:rgba(224,160,32,0.1);border:1px solid rgba(224,160,32,0.2);border-radius:20px;padding:4px 11px;font-size:12px;color:var(--gold-light);}
+.modal-footer{padding:14px 18px;border-top:1px solid rgba(224,160,32,0.1);display:flex;gap:8px;justify-content:flex-end;}
+.modal-close{padding:11px 20px;border:1.5px solid rgba(224,160,32,0.22);border-radius:20px;background:var(--card);cursor:pointer;font-size:13px;font-weight:700;color:var(--muted);min-height:44px;}
+
+.toast{position:fixed;bottom:calc(170px + var(--safe-bottom));left:50%;transform:translateX(-50%) translateY(40px);background:#1A1208;border:1px solid rgba(224,160,32,0.4);color:var(--gold-light);padding:12px 22px;border-radius:30px;font-size:13px;font-weight:700;z-index:90;transition:transform .3s, opacity .3s;opacity:0;pointer-events:none;white-space:nowrap;max-width:90%;}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+
+/* LOGIN MODAL */
+.login-overlay{display:none;position:fixed;inset:0;background:rgba(8,5,2,.96);z-index:400;align-items:center;justify-content:center;padding:24px;}
+.login-overlay.open{display:flex;}
+.login-box{background:var(--card);border:1px solid rgba(224,160,32,0.25);border-radius:20px;padding:28px 24px;max-width:340px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.6);text-align:center;}
+.login-icon{font-size:38px;margin-bottom:10px;}
+.login-title{font-family:'Playfair Display',serif;font-size:19px;color:var(--gold-light);margin-bottom:6px;}
+.login-sub{font-size:12px;color:var(--muted);margin-bottom:20px;line-height:1.5;}
+.login-row{margin-bottom:12px;text-align:left;}
+.login-row label{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:5px;display:block;}
+.login-row input{width:100%;border:1.5px solid rgba(224,160,32,0.2);border-radius:10px;padding:13px 14px;font-family:'Lato',sans-serif;font-size:15px;color:var(--text);background:#120D04;outline:none;min-height:48px;}
+.login-row input:focus{border-color:var(--gold);}
+.login-error{font-size:12px;color:#EF9A9A;margin-bottom:12px;min-height:16px;}
+.login-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--gold),#C07818);color:#080502;border:none;border-radius:12px;cursor:pointer;font-family:'Playfair Display',serif;font-size:15px;font-weight:700;min-height:50px;margin-top:6px;}
+.login-btn:active{transform:scale(0.98);}
+.login-cancel{width:100%;padding:11px;background:transparent;color:var(--muted);border:none;cursor:pointer;font-size:13px;margin-top:10px;}
+
+/* TYPE COLORS */
+.t-carta{color:#EF9A9A} .t-foto{color:#CE93D8} .t-audio{color:#90CAF9}
+.t-libro{color:#FFD180} .t-musica{color:#CF94DA} .t-refran{color:#80DEEA}
+.bg-carta{background:rgba(183,28,28,.15)} .bg-foto{background:rgba(106,27,154,.18)} .bg-audio{background:rgba(13,71,161,.18)}
+.bg-libro{background:rgba(255,143,0,.13)} .bg-musica{background:rgba(106,27,154,.15)} .bg-refran{background:rgba(0,131,143,.15)}
+.strip-carta{border-left:4px solid #EF5350} .strip-foto{border-left:4px solid #BA68C8} .strip-audio{border-left:4px solid #42A5F5}
+.strip-libro{border-left:4px solid #FFA726} .strip-musica{border-left:4px solid #AB47BC} .strip-refran{border-left:4px solid #26C6DA}
+/* CARTAS DEL FUTURO */
+.carta-futura{border-radius:var(--r);margin-bottom:14px;overflow:hidden;box-shadow:var(--shadow);}
+.carta-futura.sellada{background:linear-gradient(135deg,#1A0E2A,#2A1040);border:1px solid rgba(147,51,234,0.3);}
+.carta-futura.desbloqueada{background:linear-gradient(135deg,#0A1A0A,#102010);border:1px solid rgba(102,187,106,0.35);}
+.carta-header{padding:16px;display:flex;align-items:flex-start;gap:12px;}
+.carta-sello{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.carta-sello.sellada{background:rgba(147,51,234,0.2);border:2px solid rgba(147,51,234,0.4);}
+.carta-sello.desbloqueada{background:rgba(102,187,106,0.15);border:2px solid rgba(102,187,106,0.4);}
+.carta-info{flex:1;min-width:0;}
+.carta-titulo{font-family:'Playfair Display',serif;font-size:15px;color:var(--text);font-weight:600;margin-bottom:3px;}
+.carta-estado-lbl{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px;}
+.carta-estado-lbl.sellada{color:#A78BFA;}
+.carta-estado-lbl.desbloqueada{color:#81C784;}
+.carta-fecha-unlock{font-size:11px;color:var(--muted);}
+.carta-countdown{padding:0 16px 14px;}
+.countdown-box{background:rgba(0,0,0,0.3);border-radius:10px;padding:12px 14px;border:1px solid rgba(147,51,234,0.2);}
+.countdown-title{font-size:10px;color:#A78BFA;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;font-weight:700;}
+.countdown-nums{display:flex;gap:8px;justify-content:center;}
+.countdown-unit{text-align:center;min-width:50px;}
+.countdown-num{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#C4B5FD;display:block;line-height:1;}
+.countdown-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-top:3px;display:block;}
+.carta-body{padding:14px 16px;border-top:1px solid rgba(147,51,234,0.15);}
+.carta-body.desbloqueada{border-top-color:rgba(102,187,106,0.2);}
+.carta-texto{font-size:14px;color:var(--text);line-height:1.8;white-space:pre-wrap;}
+.carta-acciones{display:flex;justify-content:flex-end;padding:10px 16px;border-top:1px solid rgba(147,51,234,0.1);}
+.carta-del-btn{padding:7px 13px;border:1px solid rgba(239,83,80,0.3);border-radius:20px;background:transparent;color:#EF9A9A;cursor:pointer;font-size:11px;min-height:36px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-inner">
+      <div class="header-left">
+        <span class="header-icon">📖</span>
+        <div><div class="header-title">Libro de Memorias</div><div class="header-sub" id="modeSubtitle">Modo Papá</div></div>
+      </div>
+      <div class="mode-toggle">
+        <button class="mode-btn active" id="btnPapa" onclick="requestPapaAccess()">👨 Papá</button>
+        <button class="mode-btn" id="btnHijo" onclick="setMode('hijo')">👦 Hijo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <div class="status-dot ok" id="storageDot"></div><span id="storageStatus">Listo</span>
+    <span style="color:rgba(224,160,32,0.2);margin:0 4px">·</span>
+    <div class="status-dot off" id="driveDot"></div><span id="driveStatus">Drive: -</span>
+    <span style="color:rgba(224,160,32,0.2);margin:0 4px">·</span>
+    <div class="status-dot off" id="aiDot"></div><span id="aiStatusBar">IA: -</span>
+    <button class="sync-btn-small" onclick="requestDriveSync()">☁️ Sync</button>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main" id="mainScroll">
+
+    <!-- TAB: NUEVA -->
+    <div class="content" id="tab-content-nueva">
+      <div class="section-card">
+        <div class="section-title">✨ Nueva memoria</div>
+        <div class="type-grid" id="typeGrid"></div>
+
+        <!-- FOTO -->
+        <div class="special-panel" id="panel-foto">
+          <div class="panel-header">📷 Agregar foto</div>
+          <div class="foto-tabs">
+            <div class="foto-tab active" id="fotoTabFile" onclick="setFotoTab('file')">📁 Galería</div>
+            <div class="foto-tab" id="fotoTabLink" onclick="setFotoTab('link')">🔗 Link</div>
+          </div>
+          <div id="fotoFileSection">
+            <div class="foto-upload-area" onclick="document.getElementById('fotoInput').click()">
+              <input type="file" id="fotoInput" accept="image/*" onchange="handleFotoFile(event)" />
+              <div style="font-size:28px;opacity:.5;margin-bottom:6px">🖼️</div>
+              <div style="font-size:13px;color:var(--muted)">Tocá para elegir una foto</div>
+            </div>
+            <div id="fotoPreviewFile"></div>
+          </div>
+          <div id="fotoLinkSection" style="display:none;">
+            <div class="link-row">
+              <input class="link-input" id="fotoLinkInput" placeholder="https://photos.google.com/..." />
+              <button class="link-btn" onclick="setFotoLink()">✓</button>
+            </div>
+            <div id="fotoPreviewLink" style="display:none;"></div>
+          </div>
+        </div>
+
+        <!-- AUDIO -->
+        <div class="special-panel" id="panel-audio">
+          <div class="panel-header">🎙️ Grabar audio</div>
+          <div class="audio-timer" id="audioTimer">00:00</div>
+          <div class="waveform" id="waveform">
+            <div class="wave-bar" style="height:8px"></div><div class="wave-bar" style="height:14px"></div><div class="wave-bar" style="height:20px"></div><div class="wave-bar" style="height:28px"></div><div class="wave-bar" style="height:20px"></div><div class="wave-bar" style="height:14px"></div><div class="wave-bar" style="height:8px"></div><div class="wave-bar" style="height:18px"></div><div class="wave-bar" style="height:28px"></div><div class="wave-bar" style="height:14px"></div><div class="wave-bar" style="height:8px"></div><div class="wave-bar" style="height:16px"></div><div class="wave-bar" style="height:24px"></div><div class="wave-bar" style="height:14px"></div><div class="wave-bar" style="height:8px"></div>
+          </div>
+          <button class="audio-record-btn idle" id="audioRecordBtn" onclick="toggleRecording()">
+            <div class="rec-dot"></div><span id="audioRecordLabel">Iniciar grabación</span>
+          </button>
+          <div id="audioPlaybackSection" style="display:none;">
+            <audio id="audioPlayback" controls style="width:100%;border-radius:8px;margin-top:10px;"></audio>
+            <div class="audio-action-row">
+              <button class="audio-action-btn" onclick="reRecord()">🔄 Regrabar</button>
+              <button class="audio-action-btn danger" onclick="clearAudio()">🗑️ Borrar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIBRO -->
+        <div class="special-panel" id="panel-libro">
+          <div class="panel-header">📚 Datos del libro</div>
+          <div class="form-row"><label class="form-label">Título del libro</label><input class="form-input" id="libroTitulo" placeholder="Ej: El Aleph" /></div>
+          <div class="form-row"><label class="form-label">Autor/a</label><input class="form-input" id="libroAutor" placeholder="Ej: Borges" /></div>
+          <div class="form-row"><label class="form-label">¿Qué me dejó este libro?</label><textarea class="form-textarea tall" id="libroTexto" placeholder="Lo que sentí, aprendí o me hizo pensar este libro..."></textarea></div>
+        </div>
+
+        <!-- MUSICA -->
+        <div class="special-panel" id="panel-musica">
+          <div class="panel-header">🎵 Datos musicales</div>
+          <div class="form-row"><label class="form-label">Banda / Artista</label><input class="form-input" id="musicaBanda" placeholder="Ej: Soda Stereo" /></div>
+          <div class="form-row"><label class="form-label">Disco / Álbum</label><input class="form-input" id="musicaDisco" placeholder="Ej: Doble Vida" /></div>
+          <div class="form-row"><label class="form-label">Canción</label><input class="form-input" id="musicaCancion" placeholder="Ej: De Música Ligera" /></div>
+          <div class="form-row"><label class="form-label">¿Qué representó para mí?</label><textarea class="form-textarea tall" id="musicaTexto" placeholder="Contá qué significó para vos esta música..."></textarea></div>
+        </div>
+
+        <!-- REFRAN -->
+        <div class="special-panel" id="panel-refran">
+          <div class="panel-header">💬 Refrán o frase</div>
+          <div class="form-row"><label class="form-label">El refrán o frase</label><input class="form-input" id="refranTexto" placeholder="Ej: Más vale tarde que nunca..." /></div>
+          <div class="form-row"><label class="form-label">Origen o contexto (opcional)</label><input class="form-input" id="refranOrigen" placeholder="Ej: Lo decía mi abuelo..." /></div>
+        </div>
+
+        <div class="form-row"><label class="form-label">Título / nombre</label><input class="form-input" id="inputTitle" placeholder="Dale un nombre a este recuerdo..." /></div>
+        <div class="form-row"><label class="form-label">Fecha</label><input class="form-input" type="date" id="inputDate" /></div>
+        <div class="form-row" id="descSection"><label class="form-label">Descripción (opcional)</label><textarea class="form-textarea" id="inputContent" placeholder="Algo más que quieras agregar..." style="min-height:90px;"></textarea></div>
+
+        <!-- AI SECTION -->
+        <div id="papaAiSection">
+          <div class="ai-section">
+            <div class="ai-section-title">✨ Mejorar con IA (Gemini)</div>
+            <div id="aiKeyWarning" class="ai-key-warning" style="display:none;">⚠️ Configurá tu API key de Gemini en la pestaña Config para usar esta función.</div>
+            <div class="ai-row">
+              <button class="ai-btn" onclick="aiAction('corregir')">🔤 Corregir</button>
+              <button class="ai-btn" onclick="aiAction('mejorar')">✨ Mejorar</button>
+              <button class="ai-btn" onclick="aiAction('ampliar')">📝 Ampliar</button>
+            </div>
+            <div class="ai-status" id="aiStatus"></div>
+          </div>
+        </div>
+
+        <button class="save-btn" onclick="saveMemory()" id="saveBtn">💾 Guardar memoria</button>
+      </div>
+    </div>
+
+    <!-- TAB: MEMORIAS -->
+    <div class="content" id="tab-content-memorias" style="display:none;">
+      <div class="stats-bar" id="statsBar"></div>
+      <div class="list-header">
+        <input class="search-input" id="searchInput" placeholder="🔍 Buscar..." oninput="renderMemories()" />
+        <select class="filter-select" id="filterType" onchange="renderMemories()">
+          <option value="">Todos</option>
+          <option value="carta">💌 Carta</option>
+          <option value="foto">📷 Foto</option>
+          <option value="audio">🎙️ Audio</option>
+          <option value="libro">📚 Libro</option>
+          <option value="musica">🎵 Música</option>
+          <option value="refran">💬 Refrán</option>
+        </select>
+      </div>
+      <div id="memoriesList"></div>
+    </div>
+
+    <!-- TAB: TIMELINE -->
+    <div class="content" id="tab-content-timeline" style="display:none;"><div id="timelineContainer"></div></div>
+
+    <!-- TAB: CARTAS DEL FUTURO -->
+    <div class="content" id="tab-content-futuro" style="display:none;">
+
+      <!-- FORMULARIO (solo Modo Papá) -->
+      <div class="section-card" id="futuroFormCard">
+        <div class="section-title">🔮 Nueva carta del futuro</div>
+        <div class="form-row">
+          <label class="form-label">Título de la carta</label>
+          <input class="form-input" id="futuroTitulo" placeholder="Ej: Para cuando cumplas 18..." />
+        </div>
+        <div class="form-row">
+          <label class="form-label">La carta (sellada hasta la fecha elegida)</label>
+          <textarea class="form-textarea tall" id="futuroTexto" placeholder="Escribí lo que quieras que tu hijo lea en ese momento especial de su vida..."></textarea>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Fecha de nacimiento del hijo</label>
+          <input class="form-input" type="date" id="futuroNacimiento" oninput="previewFuturoFecha()" />
+        </div>
+        <div class="form-row">
+          <label class="form-label">Edad en que se desbloquea (años)</label>
+          <input class="form-input" type="number" id="futuroEdad" placeholder="Ej: 18" min="1" max="100" oninput="previewFuturoFecha()" />
+        </div>
+        <div id="futuroFechaPreview" style="font-size:12px;color:var(--gold);margin-bottom:12px;min-height:18px;padding:8px 12px;background:rgba(224,160,32,0.07);border-radius:8px;border-left:3px solid rgba(224,160,32,0.4);display:none;line-height:1.6;"></div>
+        <button class="save-btn" onclick="saveFuturo()" style="background:linear-gradient(135deg,#6B3FA0,#4A2875);box-shadow:0 4px 20px rgba(107,63,160,0.3);">
+          🔏 Sellar carta
+        </button>
+      </div>
+
+      <!-- LISTA DE CARTAS -->
+      <div id="futuroList"></div>
+
+    </div>
+
+    <!-- TAB: CHAT -->
+    <div class="content" id="tab-content-chat" style="display:none;">
+      <div class="chat-wrap">
+        <div class="chat-header">
+          <div class="chat-avatar">📖</div>
+          <div><div class="chat-header-name">Memorias de Papá</div><div class="chat-header-sub" id="chatHeaderSub">Buscá en las memorias de papá</div></div>
+          <div class="chat-mode-badge papa" id="chatModeBadge">👨 Papá</div>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+          <div class="msg assistant"><div class="msg-avatar">📖</div><div><div class="msg-bubble">Hola! Podés preguntarme sobre libros, canciones, refranes, cartas... todo lo que está guardado. ¿Qué querés saber?</div><div class="msg-time">Ahora</div></div></div>
+        </div>
+        <div class="chat-input-area">
+          <div class="chat-suggestions" id="chatSuggestions"></div>
+          <div class="chat-input-row">
+            <textarea class="chat-textarea" id="chatInput" placeholder="Preguntá algo..." rows="1" onkeydown="chatKeydown(event)" oninput="autoResize(this)"></textarea>
+            <button class="chat-send" id="chatSendBtn" onclick="sendChat()">➤</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: CONFIG -->
+    <div class="content" id="tab-content-config" style="display:none;">
+
+      <!-- SEGURIDAD: cambiar usuario/clave de Modo Papá -->
+      <div class="config-block">
+        <div class="config-block-title">🔒 Seguridad</div>
+        <div class="config-block-desc">Cambiá el usuario y la clave para entrar a Modo Papá. Por defecto es <strong style="color:var(--gold-light);">papa / 123456</strong>.</div>
+        <label class="form-label">Usuario actual</label>
+        <input type="text" class="form-input" id="currentUserInput" placeholder="usuario" style="margin-bottom:12px;" />
+        <label class="form-label">Clave actual</label>
+        <input type="password" class="form-input" id="currentPassInput" placeholder="clave actual" style="margin-bottom:12px;" />
+        <label class="form-label">Nuevo usuario</label>
+        <input type="text" class="form-input" id="newUserInput" placeholder="nuevo usuario" style="margin-bottom:12px;" />
+        <label class="form-label">Nueva clave</label>
+        <input type="password" class="form-input" id="newPassInput" placeholder="nueva clave" style="margin-bottom:12px;" />
+        <div id="credsError" style="font-size:12px;color:#EF9A9A;min-height:16px;margin-bottom:8px;"></div>
+        <button class="config-action-btn primary" style="width:100%;" onclick="changeCredentials()">🔐 Actualizar credenciales</button>
+      </div>
+
+      <!-- GEMINI API KEY -->
+      <div class="config-block">
+        <div class="config-block-title">🔑 IA (Google Gemini)</div>
+        <div class="config-block-desc">Pegá tu API key gratuita de Gemini para que funcionen los botones de mejora de texto y el chat. Se guarda solo en este dispositivo.</div>
+        <label class="form-label">API Key</label>
+        <div class="key-input-row">
+          <input type="password" class="form-input" id="geminiKeyInput" placeholder="AIza..." />
+          <button class="config-action-btn primary" onclick="saveGeminiKey()">💾</button>
+        </div>
+        <div id="geminiKeyStatus"></div>
+        <div style="margin-top:10px;font-size:11px;color:var(--muted);line-height:1.6;">
+          ¿No tenés una key? Entrá a <strong style="color:var(--gold-light);">aistudio.google.com</strong> → "Get API key" → "Create API key". Es gratis (1500 usos/día).
+        </div>
+      </div>
+
+      <!-- ACCESO HIJO -->
+      <div class="config-block">
+        <div class="config-block-title">👦 Acceso del hijo</div>
+        <div class="config-block-desc">Compartí esta app (el archivo HTML o el link) con tu hijo cuando lo creas oportuno.</div>
+        <div id="accessNoEmail">
+          <label class="form-label">E-mail del hijo (referencia)</label>
+          <div class="key-input-row">
+            <input type="email" class="form-input" id="hijoEmailInput" placeholder="email@ejemplo.com" />
+            <button class="config-action-btn primary" onclick="saveHijoEmail()">💾</button>
+          </div>
+        </div>
+        <div id="accessHasEmail" style="display:none;">
+          <div class="access-card">
+            <div class="access-card-title">✅ E-mail guardado</div>
+            <div class="access-email-display" id="hijoEmailDisplay">—</div>
+            <div class="access-date" id="hijoEmailDate"></div>
+            <div class="access-actions">
+              <button class="config-action-btn" onclick="editHijoEmail()">✏️ Cambiar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DRIVE -->
+      <div class="config-block">
+        <div class="config-block-title">☁️ Respaldo</div>
+        <div class="config-row">
+          <div><div class="config-row-label">Exportar JSON</div><div class="config-row-desc">Descargá una copia de tus memorias</div></div>
+          <button class="config-action-btn" onclick="exportJSON()">⬇️ Exportar</button>
+        </div>
+        <div class="config-row">
+          <div><div class="config-row-label">Importar JSON</div><div class="config-row-desc">Restaurar desde un archivo exportado</div></div>
+          <button class="config-action-btn" onclick="document.getElementById('importInput').click()">⬆️ Importar</button>
+          <input type="file" id="importInput" accept=".json" style="display:none;" onchange="importJSON(event)" />
+        </div>
+      </div>
+
+      <!-- INSTALAR -->
+      <div class="config-block">
+        <div class="config-block-title">📱 Instalar en el celular</div>
+        <div class="config-block-desc">
+          En Chrome: tocá el menú (⋮) arriba a la derecha → <strong style="color:var(--gold-light);">"Agregar a pantalla de inicio"</strong> o "Instalar app". Así vas a tener un ícono como cualquier otra app, sin necesidad de Play Store.
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" onclick="showTab('nueva')" id="tab-nueva">
+      <span class="nav-icon">✏️</span><span class="nav-label">Nueva</span>
+    </button>
+    <button class="nav-btn" onclick="showTab('memorias')" id="tab-memorias">
+      <span class="nav-icon">💌</span><span class="nav-label">Memorias</span>
+    </button>
+    <button class="nav-btn" onclick="showTab('futuro')" id="tab-futuro">
+      <span class="nav-icon">🔮</span><span class="nav-label">Futuro</span>
+    </button>
+    <button class="nav-btn" onclick="showTab('timeline')" id="tab-timeline">
+      <span class="nav-icon">📅</span><span class="nav-label">Línea</span>
+    </button>
+    <button class="nav-btn" onclick="showTab('chat')" id="tab-chat">
+      <span class="nav-icon">💬</span><span class="nav-label">Chat</span>
+    </button>
+    <button class="nav-btn" onclick="showTab('config')" id="tab-config">
+      <span class="nav-icon">⚙️</span><span class="nav-label">Config</span>
+    </button>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-icon" id="modalIcon"></span><div><div class="modal-title" id="modalTitle"></div><div class="modal-date" id="modalDate"></div></div></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- LOGIN MODAL: protege el ingreso a Modo Papá -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+    <div class="login-icon">🔒</div>
+    <div class="login-title">Acceso de Papá</div>
+    <div class="login-sub">Ingresá tu usuario y clave para entrar al modo completo.</div>
+    <div class="login-row">
+      <label>Usuario</label>
+      <input type="text" id="loginUser" placeholder="usuario" autocomplete="username" />
+    </div>
+    <div class="login-row">
+      <label>Clave</label>
+      <input type="password" id="loginPass" placeholder="clave" autocomplete="current-password" onkeydown="if(event.key==='Enter')attemptLogin()" />
+    </div>
+    <div class="login-error" id="loginError"></div>
+    <button class="login-btn" onclick="attemptLogin()">🔓 Ingresar</button>
+    <button class="login-cancel" onclick="cancelLogin()">Cancelar</button>
+  </div>
+</div>
+
+<!-- JS continues in next part -->
+<script>
+const TYPES=[
+  {id:'carta',  icon:'💌', label:'Carta'},
+  {id:'foto',   icon:'📷', label:'Foto'},
+  {id:'audio',  icon:'🎙️', label:'Audio'},
+  {id:'libro',  icon:'📚', label:'Libro'},
+  {id:'musica', icon:'🎵', label:'Música'},
+  {id:'refran', icon:'💬', label:'Refrán'},
+];
+const SPECIAL_PANELS={foto:'panel-foto',audio:'panel-audio',libro:'panel-libro',musica:'panel-musica',refran:'panel-refran'};
+const HIDE_DESC=['libro','musica','refran'];
+const STORAGE_KEY='memorias-familia-mobile';
+const DEFAULT_USER='papa';
+const DEFAULT_PASS='123456';
+
+let state={mode:'hijo',selType:'carta',memories:[],hijoEmail:'',hijoEmailDate:'',geminiKey:'',papaUser:DEFAULT_USER,papaPass:DEFAULT_PASS,papaUnlocked:false,cartasFuturo:[],editingId:null};
+let chatHistory=[];let chatTyping=false;
+let currentFotoData=null;let currentAudioData=null;
+let mediaRecorder=null;let audioChunks=[];let recInterval=null;let recSeconds=0;let isRecording=false;let waveInterval=null;
+
+const SUGGESTIONS_HIJO=[
+  '¿Papá escribió algo sobre la pesca?',
+  '¿Qué música le gustaba a papá?',
+  '¿Papá escribió sobre mí?',
+  '¿Qué libros leyó papá?',
+  '¿Papá fue de viaje alguna vez?',
+  'Hablame como si fueras papá 💙',
+];
+const SUGGESTIONS_PAPA=['¿Qué libros guardé?','¿Qué canciones tengo?','¿Qué refranes anoté?','Resumí mis memorias'];
+
+// ===================== INIT =====================
+function init(){
+  renderTypeGrid();
+  document.getElementById('inputDate').value=new Date().toISOString().split('T')[0];
+  loadFromStorage();
+  state.papaUnlocked=false; // cada apertura de la app requiere login para Modo Papá
+  setMode('hijo');
+  renderSuggestions();updateGeminiStatus();
+}
+
+// ===================== STORAGE (localStorage para PWA) =====================
+function loadFromStorage(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const d=JSON.parse(raw);
+      state.memories=d.memories||[];
+      state.hijoEmail=d.hijoEmail||'';
+      state.hijoEmailDate=d.hijoEmailDate||'';
+      state.geminiKey=d.geminiKey||'';
+      state.papaUser=d.papaUser||DEFAULT_USER;
+      state.papaPass=d.papaPass||DEFAULT_PASS;
+      state.cartasFuturo=d.cartasFuturo||[];
+    }
+    setStorageStatus('ok',`${state.memories.length} memorias`);
+  }catch(e){setStorageStatus('ok','Listo');}
+}
+function saveToStorage(){
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({
+      memories:state.memories,
+      hijoEmail:state.hijoEmail,
+      hijoEmailDate:state.hijoEmailDate,
+      geminiKey:state.geminiKey,
+      papaUser:state.papaUser,
+      papaPass:state.papaPass,
+      cartasFuturo:state.cartasFuturo||[],
+      updatedAt:new Date().toISOString()
+    }));
+    setStorageStatus('ok',`${state.memories.length} memorias`);
+    return true;
+  }catch(e){setStorageStatus('warn','Error al guardar');return false;}
+}
+function setStorageStatus(t,m){document.getElementById('storageDot').className='status-dot '+t;document.getElementById('storageStatus').textContent=m;}
+function setDriveStatus(t,m){document.getElementById('driveDot').className='status-dot '+t;document.getElementById('driveStatus').textContent='Drive: '+m;}
+
+// Drive sync: en PWA standalone no hay sendPrompt, así que ofrecemos exportar JSON
+function requestDriveSync(){
+  exportJSON();
+  showToast('💾 Descargado — subilo a Drive manualmente si querés');
+}
+
+// ===================== GEMINI API KEY =====================
+function saveGeminiKey(){
+  const key=document.getElementById('geminiKeyInput').value.trim();
+  if(!key){showToast('⚠️ Pegá una key válida');return;}
+  state.geminiKey=key;
+  saveToStorage();
+  document.getElementById('geminiKeyInput').value='';
+  updateGeminiStatus();
+  showToast('🔑 API key guardada');
+}
+function updateGeminiStatus(){
+  const has=!!state.geminiKey;
+  const sb=document.getElementById('geminiKeyStatus');
+  const warn=document.getElementById('aiKeyWarning');
+  const dot=document.getElementById('aiDot');
+  const aiLbl=document.getElementById('aiStatusBar');
+  if(has){
+    sb.innerHTML='<div class="key-status ok">✅ API key configurada</div>';
+    warn.style.display='none';
+    dot.className='status-dot ok';aiLbl.textContent='IA: lista';
+  }else{
+    sb.innerHTML='<div class="key-status missing">⚠️ Sin API key configurada</div>';
+    warn.style.display='block';
+    dot.className='status-dot off';aiLbl.textContent='IA: sin key';
+  }
+}
+
+// ===================== ACCESO HIJO =====================
+function saveHijoEmail(){
+  const email=document.getElementById('hijoEmailInput').value.trim();
+  if(!email||!email.includes('@')){showToast('⚠️ Ingresá un e-mail válido');return;}
+  state.hijoEmail=email;state.hijoEmailDate=new Date().toISOString();
+  saveToStorage();renderAccessSection();showToast('📧 E-mail guardado');
+}
+function editHijoEmail(){state.hijoEmail='';state.hijoEmailDate='';saveToStorage();renderAccessSection();}
+function renderAccessSection(){
+  const hasEmail=!!state.hijoEmail;
+  document.getElementById('accessNoEmail').style.display=hasEmail?'none':'block';
+  document.getElementById('accessHasEmail').style.display=hasEmail?'block':'none';
+  if(hasEmail){
+    document.getElementById('hijoEmailDisplay').textContent=state.hijoEmail;
+    document.getElementById('hijoEmailDate').textContent='Guardado el '+fmtDate(state.hijoEmailDate);
+  }else{
+    document.getElementById('hijoEmailInput').value='';
+  }
+}
+
+// ===================== TIPOS =====================
+function selType(id){
+  state.selType=id;renderTypeGrid();
+  Object.values(SPECIAL_PANELS).forEach(p=>document.getElementById(p).classList.remove('visible'));
+  if(SPECIAL_PANELS[id])document.getElementById(SPECIAL_PANELS[id]).classList.add('visible');
+  if(id!=='foto')clearFoto();
+  if(id!=='audio')clearAudio();
+  document.getElementById('descSection').style.display=HIDE_DESC.includes(id)?'none':'block';
+  const ph={carta:'Título de la carta',foto:'Nombre de la foto',audio:'Título del audio',libro:'Nombre del libro (se autocompleta)',musica:'Canción o banda (se autocompleta)',refran:'El refrán (se autocompleta)'};
+  document.getElementById('inputTitle').placeholder=ph[id]||'Dale un nombre...';
+}
+function getAiTarget(){
+  const t=state.selType;
+  if(t==='libro')return{id:'libroTexto',label:'¿Qué me dejó este libro?'};
+  if(t==='musica')return{id:'musicaTexto',label:'¿Qué representó para mí?'};
+  if(t==='refran')return{id:'refranTexto',label:'el refrán'};
+  return{id:'inputContent',label:'la descripción'};
+}
+
+// ===================== FOTO =====================
+function setFotoTab(tab){
+  document.getElementById('fotoTabFile').classList.toggle('active',tab==='file');
+  document.getElementById('fotoTabLink').classList.toggle('active',tab==='link');
+  document.getElementById('fotoFileSection').style.display=tab==='file'?'block':'none';
+  document.getElementById('fotoLinkSection').style.display=tab==='link'?'block':'none';
+}
+function handleFotoFile(e){
+  const file=e.target.files[0];if(!file)return;
+  if(file.size>5*1024*1024){showToast('⚠️ Foto muy grande (máx 5MB)');return;}
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    currentFotoData={type:'file',data:ev.target.result,name:file.name};
+    document.getElementById('fotoPreviewFile').innerHTML=`<div class="foto-preview"><img src="${ev.target.result}" /><button class="foto-preview-remove" onclick="clearFoto()">✕</button></div>`;
+    showToast('📷 Foto cargada');
+  };
+  reader.readAsDataURL(file);
+}
+function setFotoLink(){
+  const url=document.getElementById('fotoLinkInput').value.trim();
+  if(!url){showToast('⚠️ Ingresá un link');return;}
+  currentFotoData={type:'link',data:url};
+  document.getElementById('fotoPreviewLink').style.display='block';
+  document.getElementById('fotoPreviewLink').innerHTML=`<div class="link-preview"><span>🔗</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${url}</span><button class="link-preview-remove" onclick="clearFoto()">✕</button></div>`;
+  showToast('🔗 Link guardado');
+}
+function clearFoto(){
+  currentFotoData=null;
+  document.getElementById('fotoPreviewFile').innerHTML='';
+  document.getElementById('fotoLinkInput').value='';
+  document.getElementById('fotoPreviewLink').style.display='none';
+  document.getElementById('fotoInput').value='';
+}
+
+// ===================== AUDIO =====================
+async function toggleRecording(){if(isRecording)stopRecording();else await startRecording();}
+async function startRecording(){
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    audioChunks=[];mediaRecorder=new MediaRecorder(stream);
+    mediaRecorder.ondataavailable=e=>{if(e.data.size>0)audioChunks.push(e.data);};
+    mediaRecorder.onstop=()=>{
+      const blob=new Blob(audioChunks,{type:'audio/webm'});
+      const reader=new FileReader();
+      reader.onload=ev=>{
+        currentAudioData=ev.target.result;
+        document.getElementById('audioPlayback').src=ev.target.result;
+        document.getElementById('audioPlaybackSection').style.display='block';
+        showToast('🎙️ Audio grabado');
+      };
+      reader.readAsDataURL(blob);
+      stream.getTracks().forEach(t=>t.stop());stopWave();
+    };
+    mediaRecorder.start();isRecording=true;recSeconds=0;
+    document.getElementById('audioRecordBtn').className='audio-record-btn recording';
+    document.getElementById('audioRecordLabel').textContent='Detener grabación';
+    recInterval=setInterval(()=>{recSeconds++;document.getElementById('audioTimer').textContent=fmt(Math.floor(recSeconds/60))+':'+fmt(recSeconds%60);},1000);
+    startWave();
+  }catch(e){showToast('⚠️ No se pudo acceder al micrófono');}
+}
+function stopRecording(){
+  if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();
+  isRecording=false;clearInterval(recInterval);
+  document.getElementById('audioRecordBtn').className='audio-record-btn done';
+  document.getElementById('audioRecordLabel').textContent='Grabación lista ✓';
+}
+function reRecord(){clearAudio();document.getElementById('audioRecordBtn').className='audio-record-btn idle';document.getElementById('audioRecordLabel').textContent='Iniciar grabación';document.getElementById('audioTimer').textContent='00:00';}
+function clearAudio(){
+  currentAudioData=null;audioChunks=[];
+  document.getElementById('audioPlaybackSection').style.display='none';
+  document.getElementById('audioPlayback').src='';
+  if(isRecording)stopRecording();
+  document.getElementById('audioRecordBtn').className='audio-record-btn idle';
+  document.getElementById('audioRecordLabel').textContent='Iniciar grabación';
+  document.getElementById('audioTimer').textContent='00:00';
+}
+function startWave(){const bars=document.querySelectorAll('.wave-bar');waveInterval=setInterval(()=>{bars.forEach(b=>{b.style.height=(6+Math.random()*28)+'px';b.style.opacity=0.4+Math.random()*0.6;});},120);}
+function stopWave(){clearInterval(waveInterval);document.querySelectorAll('.wave-bar').forEach(b=>{b.style.height='8px';b.style.opacity='0.6';});}
+function fmt(n){return n<10?'0'+n:n;}
+
+// ===================== GUARDAR MEMORIA =====================
+function saveMemory(){
+  const t=state.selType;let title=document.getElementById('inputTitle').value.trim();
+  const date=document.getElementById('inputDate').value;
+  const content=document.getElementById('inputContent').value.trim();
+  let extra={};
+  if(t==='foto'){
+    if(!currentFotoData){showToast('⚠️ Agregá una foto');return;}
+    extra.mediaType=currentFotoData.type==='file'?'file-foto':'link-foto';extra.mediaData=currentFotoData.data;
+    if(!title)title=currentFotoData.name||'Foto';
+  }else if(t==='audio'){
+    if(!currentAudioData){showToast('⚠️ Grabá un audio primero');return;}
+    extra.mediaType='audio';extra.mediaData=currentAudioData;
+    if(!title)title='Audio del '+fmtDate(date);
+  }else if(t==='libro'){
+    const lt=document.getElementById('libroTitulo').value.trim();
+    const la=document.getElementById('libroAutor').value.trim();
+    const lx=document.getElementById('libroTexto').value.trim();
+    if(!lt){showToast('⚠️ Ingresá el título del libro');return;}
+    if(!lx){showToast('⚠️ Escribí qué te dejó el libro');return;}
+    extra={libroTitulo:lt,libroAutor:la,libroTexto:lx};if(!title)title=lt;
+  }else if(t==='musica'){
+    const mb=document.getElementById('musicaBanda').value.trim();
+    const md=document.getElementById('musicaDisco').value.trim();
+    const mc=document.getElementById('musicaCancion').value.trim();
+    const mx=document.getElementById('musicaTexto').value.trim();
+    if(!mb&&!mc){showToast('⚠️ Ingresá banda o canción');return;}
+    if(!mx){showToast('⚠️ Escribí qué representó para vos');return;}
+    extra={musicaBanda:mb,musicaDisco:md,musicaCancion:mc,musicaTexto:mx};
+    if(!title)title=[mc,mb].filter(Boolean).join(' — ');
+  }else if(t==='refran'){
+    const rx=document.getElementById('refranTexto').value.trim();
+    const ro=document.getElementById('refranOrigen').value.trim();
+    if(!rx){showToast('⚠️ Escribí el refrán');return;}
+    extra={refranTexto:rx,refranOrigen:ro};
+    if(!title)title=rx.substring(0,50)+(rx.length>50?'...':'');
+  }else{
+    if(!title){showToast('⚠️ Agregá un título');return;}
+  }
+
+  const btn=document.getElementById('saveBtn');btn.disabled=true;btn.textContent='Guardando...';
+  const mem={id:Date.now().toString(),type:t,title,content,date,createdAt:new Date().toISOString(),favorite:false,author:state.mode,...extra};
+  state.memories.unshift(mem);
+  saveToStorage();renderAll();
+
+  document.getElementById('inputTitle').value='';document.getElementById('inputContent').value='';
+  document.getElementById('inputDate').value=new Date().toISOString().split('T')[0];
+  ['libroTitulo','libroAutor','libroTexto','musicaBanda','musicaDisco','musicaCancion','musicaTexto','refranTexto','refranOrigen'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  clearFoto();clearAudio();selType('carta');
+  btn.disabled=false;btn.textContent='💾 Guardar memoria';
+  showToast('💌 Memoria guardada');
+  window.scrollTo(0,0);
+  document.getElementById('mainScroll').scrollTop=0;
+}
+
+// ===================== GEMINI API CALLS =====================
+async function callGemini(prompt){
+  if(!state.geminiKey){throw new Error('NO_KEY');}
+  const url=`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${state.geminiKey}`;
+  const res=await fetch(url,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      contents:[{parts:[{text:prompt}]}]
+    })
+  });
+  if(!res.ok){
+    const err=await res.json().catch(()=>({}));
+    throw new Error(err.error?.message||`HTTP ${res.status}`);
+  }
+  const data=await res.json();
+  const text=data.candidates?.[0]?.content?.parts?.[0]?.text;
+  if(!text)throw new Error('Sin respuesta de Gemini');
+  return text.trim();
+}
+
+async function aiAction(action){
+  if(!state.geminiKey){
+    showToast('⚠️ Configurá tu API key de Gemini en Config');
+    showTab('config');
+    return;
+  }
+  const target=getAiTarget();
+  const el=document.getElementById(target.id);
+  if(!el){showToast('⚠️ Campo no encontrado');return;}
+  const content=el.value.trim();
+  if(!content){showToast(`✏️ Escribí algo en "${target.label}" primero`);return;}
+
+  const st=document.getElementById('aiStatus');
+  document.querySelectorAll('.ai-btn').forEach(b=>b.disabled=true);
+  st.textContent='⏳ Procesando con Gemini...';
+
+  const prompts={
+    corregir:`Corregí solo los errores de ortografía y puntuación del siguiente texto en español. Devolvé ÚNICAMENTE el texto corregido, sin explicaciones ni comillas:\n\n${content}`,
+    mejorar:`Mejorá el siguiente texto en español para que sea más emotivo y expresivo, manteniendo la voz personal del autor. Devolvé ÚNICAMENTE el texto mejorado, sin explicaciones ni comillas:\n\n${content}`,
+    ampliar:`Expandí el siguiente texto en español con más detalles, sentimientos y profundidad, manteniendo la voz personal. Devolvé ÚNICAMENTE el texto ampliado, sin explicaciones ni comillas:\n\n${content}`
+  };
+
+  try{
+    const result=await callGemini(prompts[action]);
+    el.value=result;
+    st.textContent='✅ ¡Listo!';
+    showToast('✅ Texto actualizado');
+  }catch(e){
+    if(e.message==='NO_KEY'){
+      st.textContent='⚠️ Falta la API key';
+      showTab('config');
+    }else{
+      st.textContent='⚠️ Error: '+e.message;
+      showToast('⚠️ Error de Gemini');
+    }
+  }
+  document.querySelectorAll('.ai-btn').forEach(b=>b.disabled=false);
+  setTimeout(()=>{st.textContent='';},4000);
+}
+
+// ===================== RENDER =====================
+function renderAll(){renderStats();renderMemories();renderAccessSection();}
+function renderStats(){
+  const t=state.memories.length,f=state.memories.filter(m=>m.favorite).length,tp=[...new Set(state.memories.map(m=>m.type))].length;
+  document.getElementById('statsBar').innerHTML=`<div class="stat-item"><div class="stat-num">${t}</div><div class="stat-lbl">Memorias</div></div><div class="stat-item"><div class="stat-num">${f}</div><div class="stat-lbl">Favoritas</div></div><div class="stat-item"><div class="stat-num">${tp}</div><div class="stat-lbl">Tipos</div></div>`;
+}
+function getCardSubs(m){
+  if(m.type==='libro'){const p=[];if(m.libroTitulo)p.push(m.libroTitulo);if(m.libroAutor)p.push(m.libroAutor);return p;}
+  if(m.type==='musica'){const p=[];if(m.musicaBanda)p.push(m.musicaBanda);if(m.musicaDisco)p.push(m.musicaDisco);if(m.musicaCancion)p.push(m.musicaCancion);return p;}
+  if(m.type==='refran'&&m.refranOrigen)return[m.refranOrigen];
+  return[];
+}
+function getMainText(m){
+  if(m.type==='libro')return m.libroTexto||m.content||'';
+  if(m.type==='musica')return m.musicaTexto||m.content||'';
+  if(m.type==='refran')return m.refranTexto||'';
+  return m.content||'';
+}
+function renderMediaCard(m){
+  if(m.mediaType==='file-foto')return `<img class="card-media-img" src="${m.mediaData}" alt="${m.title}" />`;
+  if(m.mediaType==='link-foto')return `<a href="${m.mediaData}" target="_blank" style="display:flex;align-items:center;gap:7px;margin-top:9px;padding:9px 11px;background:#120D04;border:1px solid rgba(224,160,32,0.15);border-radius:10px;font-size:12px;color:var(--gold);text-decoration:none;">🔗 Ver foto</a>`;
+  if(m.mediaType==='audio')return `<audio controls src="${m.mediaData}" style="width:100%;border-radius:8px;margin-top:8px;"></audio>`;
+  return '';
+}
+function renderMemories(){
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  const ft=document.getElementById('filterType').value;
+  let mems=state.memories.filter(m=>{
+    const txt=[m.title,m.content,m.libroTitulo,m.libroAutor,m.libroTexto,m.musicaBanda,m.musicaCancion,m.musicaTexto,m.refranTexto].filter(Boolean).join(' ').toLowerCase();
+    return(!q||txt.includes(q))&&(!ft||m.type===ft);
+  });
+  if(state.mode==='hijo')mems=mems.filter(m=>m.author==='papa'||!m.author);
+  const c=document.getElementById('memoriesList');
+  if(!mems.length){c.innerHTML=`<div class="empty-state"><span class="empty-icon">📭</span><div class="empty-text">No hay memorias aquí todavía</div></div>`;return;}
+  c.innerHTML=mems.map(m=>{
+    const tp=TYPES.find(x=>x.id===m.type)||TYPES[0];
+    const subs=getCardSubs(m);const mt=getMainText(m);
+    return `<div class="memory-card strip-${tp.id}" onclick="openModal('${m.id}')">
+      <div class="card-top">
+        <div class="card-badge bg-${tp.id}">${tp.icon}</div>
+        <div class="card-meta"><div class="card-title">${m.title}</div><div class="card-type-lbl t-${tp.id}">${tp.label}</div><div class="card-date">${fmtDate(m.date||m.createdAt)}</div></div>
+        <button class="fav-btn ${m.favorite?'active':''}" onclick="toggleFav(event,'${m.id}')">${m.favorite?'⭐':'☆'}</button>
+      </div>
+      ${subs.length?`<div class="card-sub">${subs.map(s=>`<span class="card-sub-item">${s}</span>`).join('')}</div>`:''}
+      ${mt?`<div class="card-content">${mt}</div>`:''}
+      ${renderMediaCard(m)}
+      ${state.mode==='papa'?`<div class="card-actions"><button class="card-act danger" onclick="deleteMemory(event,'${m.id}')">🗑️ Eliminar</button></div>`:''}
+    </div>`;
+  }).join('');
+  renderStats();
+}
+function renderTimeline(){
+  const c=document.getElementById('timelineContainer');
+  let mems=[...state.memories];if(state.mode==='hijo')mems=mems.filter(m=>m.author==='papa'||!m.author);
+  if(!mems.length){c.innerHTML=`<div class="empty-state"><span class="empty-icon">🕰️</span><div class="empty-text">No hay memorias todavía</div></div>`;return;}
+  mems.sort((a,b)=>new Date(a.date||a.createdAt)-new Date(b.date||b.createdAt));
+  const byYear={};mems.forEach(m=>{const d=new Date(m.date||m.createdAt);const y=isNaN(d)?'Sin fecha':d.getFullYear();if(!byYear[y])byYear[y]=[];byYear[y].push(m);});
+  c.innerHTML=Object.entries(byYear).sort((a,b)=>b[0]-a[0]).map(([yr,items])=>`
+    <div class="tl-year"><span class="tl-year-lbl">${yr}</span><div class="tl-line"></div></div>
+    ${items.reverse().map((m,idx)=>{const tp=TYPES.find(x=>x.id===m.type)||TYPES[0];const mt=getMainText(m);return `<div class="tl-item"><div class="tl-dot-col"><div class="tl-dot">${tp.icon}</div>${idx<items.length-1?'<div class="tl-vline"></div>':''}</div><div class="tl-content" onclick="openModal('${m.id}')"><div class="tl-title">${m.title}</div><div class="tl-date">${fmtDate(m.date||m.createdAt)} · <span class="t-${tp.id}" style="font-weight:700;font-size:11px;">${tp.label}</span></div>${mt?`<div class="tl-text">${mt}</div>`:''}</div></div>`;}).join('')}
+  `).join('');
+}
+
+// ===================== CHAT (Gemini) =====================
+function buildMemoriesContext(){
+  const visible=state.mode==='hijo'?state.memories.filter(m=>m.author==='papa'||!m.author):state.memories;
+  if(!visible.length)return null;
+  return visible.map((m,i)=>{
+    const tp=TYPES.find(x=>x.id===m.type)||TYPES[0];
+    let extra='';
+    if(m.type==='libro')extra=`\nLibro: "${m.libroTitulo}"${m.libroAutor?' de '+m.libroAutor:''}\nQué dejó: ${m.libroTexto||''}`;
+    if(m.type==='musica')extra=`\nBanda: ${m.musicaBanda||''} | Disco: ${m.musicaDisco||''} | Canción: ${m.musicaCancion||''}\nSignificado: ${m.musicaTexto||''}`;
+    if(m.type==='refran')extra=`\nRefrán: "${m.refranTexto||''}"${m.refranOrigen?'\nOrigen: '+m.refranOrigen:''}`;
+    return `[MEMORIA ${i+1}] Tipo: ${tp.label}\nTítulo: "${m.title}"\nFecha: ${m.date||'Sin fecha'}${extra}${m.content?'\nNota: '+m.content:''}`;
+  }).join('\n\n---\n\n');
+}
+function buildSystemPrompt(ctx,userMsg){
+  const esHijo=state.mode==='hijo';
+  if(esHijo){
+    return `Sos el asistente del "Libro de Memorias" que un padre escribió para su hijo.
+Tu rol es ayudar al HIJO a explorar y buscar dentro de las memorias que su papá guardó.
+
+CÓMO RESPONDER:
+- Si el hijo pregunta si papá escribió algo sobre un tema (pesca, música, viajes, etc.), buscá en las memorias y respondé citando qué escribió papá, con qué título y en qué fecha.
+- Si encontrás memorias relevantes, citá fragmentos del texto original entre comillas.
+- Si no hay nada sobre ese tema, decíselo con cariño: "Papá no escribió memorias sobre eso todavía".
+- Para preguntas emotivas ("¿me quiere papá?", "¿qué piensa papá de mí?") respondé EN PRIMERA PERSONA como el padre, con tono cálido y amoroso, basándote en lo que hay escrito.
+- Usá tono cálido, cercano, en español rioplatense.
+- NUNCA inventes memorias que no existen en el texto.
+- Si hay varias memorias sobre el mismo tema, mencioná todas.
+
+MEMORIAS DE PAPÁ:
+${ctx}
+
+PREGUNTA DEL HIJO: ${userMsg}`;
+  }else{
+    return `Sos un asistente del "Libro de Memorias" ayudando al PADRE a revisar lo que escribió.
+Tono amigable y reflexivo. Respondé en español rioplatense.
+No inventes memorias. Citá títulos entre comillas cuando los menciones.
+
+MEMORIAS:
+${ctx}
+
+PREGUNTA: ${userMsg}`;
+  }
+}
+async function sendChat(){
+  if(chatTyping)return;
+  const input=document.getElementById('chatInput');
+  const text=input.value.trim();if(!text)return;
+  input.value='';autoResize(input);
+  appendUserMsg(text);scrollChatToBottom();
+
+  const ctx=buildMemoriesContext();
+  if(!ctx){appendAssistantMsg('No hay memorias guardadas aún. ¡Empezá agregando algunas! 💌');scrollChatToBottom();return;}
+
+  if(!state.geminiKey){
+    appendAssistantMsg(state.mode==='hijo'
+      ? '😔 Lo siento, el buscador de memorias no está disponible por ahora. Pedile a papá que configure la IA en la app.'
+      : 'Necesito tu API key de Gemini para responder. Configurala en la pestaña ⚙️ Config.');
+    scrollChatToBottom();
+    return;
+  }
+
+  chatTyping=true;document.getElementById('chatSendBtn').disabled=true;
+  const typingEl=showTyping();scrollChatToBottom();
+
+  try{
+    const prompt=buildSystemPrompt(ctx,text);
+    const reply=await callGemini(prompt);
+    removeTyping(typingEl);
+    appendAssistantMsg(reply);
+  }catch(e){
+    removeTyping(typingEl);
+    appendAssistantMsg('⚠️ Error: '+e.message);
+  }
+  chatTyping=false;document.getElementById('chatSendBtn').disabled=false;scrollChatToBottom();
+}
+
+// ===================== MODAL =====================
+function openModal(id){
+  const m=state.memories.find(x=>x.id===id);if(!m)return;
+  const tp=TYPES.find(x=>x.id===m.type)||TYPES[0];state.editingId=id;
+  document.getElementById('modalIcon').textContent=tp.icon;
+  document.getElementById('modalTitle').textContent=m.title;
+  document.getElementById('modalDate').textContent=fmtDate(m.date||m.createdAt)+' · '+tp.label;
+  const subs=getCardSubs(m);const mt=getMainText(m);
+  let body='';
+  if(subs.length)body+=`<div class="modal-detail-row">${subs.map(s=>`<span class="modal-detail-chip">${s}</span>`).join('')}</div>`;
+  if(m.type==='refran'&&m.refranTexto)body+=`<div style="font-family:'Playfair Display',serif;font-size:17px;color:var(--gold-light);font-style:italic;margin-bottom:12px;">"${m.refranTexto}"</div>`;
+  if(mt)body+=`<div class="modal-text">${mt}</div>`;
+  if(m.content&&m.type!=='refran'&&mt!==m.content)body+=`<div style="margin-top:12px;font-size:13px;color:var(--muted);">${m.content}</div>`;
+  if(m.mediaType==='file-foto')body+=`<div style="margin-top:14px;"><img src="${m.mediaData}" style="max-width:100%;border-radius:10px;" /></div>`;
+  if(m.mediaType==='link-foto')body+=`<a href="${m.mediaData}" target="_blank" style="display:block;margin-top:12px;padding:10px 14px;background:#120D04;border:1px solid rgba(224,160,32,0.2);border-radius:10px;font-size:13px;color:var(--gold);text-decoration:none;">🔗 Ver foto</a>`;
+  if(m.mediaType==='audio')body+=`<audio controls src="${m.mediaData}" style="width:100%;border-radius:8px;margin-top:12px;"></audio>`;
+  document.getElementById('modalBody').innerHTML=body;
+  document.getElementById('modalFooter').innerHTML=`<button class="modal-close" onclick="closeModal()">Cerrar</button>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(e){if(e&&e.target!==document.getElementById('modalOverlay'))return;document.getElementById('modalOverlay').classList.remove('open');}
+function toggleFav(e,id){e.stopPropagation();const m=state.memories.find(x=>x.id===id);if(m){m.favorite=!m.favorite;saveToStorage();renderAll();}}
+function deleteMemory(e,id){e.stopPropagation();if(!confirm('¿Eliminar esta memoria?'))return;state.memories=state.memories.filter(x=>x.id!==id);saveToStorage();renderAll();showToast('🗑️ Eliminada');}
+
+// ===================== MODO / NAV =====================
+// ===================== LOGIN MODO PAPÁ =====================
+function requestPapaAccess(){
+  if(state.papaUnlocked){
+    setMode('papa');
+    return;
+  }
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+  document.getElementById('loginError').textContent='';
+  document.getElementById('loginOverlay').classList.add('open');
+  setTimeout(()=>document.getElementById('loginUser').focus(),200);
+}
+function attemptLogin(){
+  const user=document.getElementById('loginUser').value.trim();
+  const pass=document.getElementById('loginPass').value;
+  if(user===state.papaUser && pass===state.papaPass){
+    state.papaUnlocked=true;
+    document.getElementById('loginOverlay').classList.remove('open');
+    setMode('papa');
+    showToast('🔓 Acceso concedido');
+  }else{
+    document.getElementById('loginError').textContent='⚠️ Usuario o clave incorrectos';
+    document.getElementById('loginPass').value='';
+  }
+}
+function cancelLogin(){
+  document.getElementById('loginOverlay').classList.remove('open');
+}
+
+// ===================== CAMBIAR CREDENCIALES (Modo Papá) =====================
+function changeCredentials(){
+  const curUser=document.getElementById('currentUserInput').value.trim();
+  const curPass=document.getElementById('currentPassInput').value;
+  const newUser=document.getElementById('newUserInput').value.trim();
+  const newPass=document.getElementById('newPassInput').value;
+  const errEl=document.getElementById('credsError');
+  errEl.textContent='';
+
+  if(curUser!==state.papaUser || curPass!==state.papaPass){
+    errEl.textContent='⚠️ El usuario o clave actual no coinciden';
+    return;
+  }
+  if(!newUser || !newPass){
+    errEl.textContent='⚠️ Completá el nuevo usuario y la nueva clave';
+    return;
+  }
+  if(newPass.length<4){
+    errEl.textContent='⚠️ La nueva clave debe tener al menos 4 caracteres';
+    return;
+  }
+
+  state.papaUser=newUser;
+  state.papaPass=newPass;
+  saveToStorage();
+
+  document.getElementById('currentUserInput').value='';
+  document.getElementById('currentPassInput').value='';
+  document.getElementById('newUserInput').value='';
+  document.getElementById('newPassInput').value='';
+  showToast('🔐 Credenciales actualizadas');
+}
+
+function setMode(m){
+  state.mode=m;
+  ['Papa','Hijo'].forEach(x=>document.getElementById('btn'+x).classList.toggle('active',m===x.toLowerCase()));
+  document.getElementById('modeSubtitle').textContent=m==='papa'?'Modo Papá':'Modo Hijo';
+  document.getElementById('papaAiSection').style.display=m==='papa'?'block':'none';
+  document.getElementById('saveBtn').textContent=m==='papa'?'💾 Guardar memoria':'💌 Ver memorias';
+  const badge=document.getElementById('chatModeBadge');
+  badge.textContent=m==='papa'?'👨 Papá':'👦 Hijo';badge.className='chat-mode-badge '+m;
+  document.getElementById('chatHeaderSub').textContent=m==='hijo'?'Buscá en las memorias de papá':'Revisá tus memorias con IA';
+
+  // Actualizar mensaje de bienvenida del chat
+  const chatMessages=document.getElementById('chatMessages');
+  chatMessages.innerHTML=m==='hijo'
+    ?`<div class="msg assistant"><div class="msg-avatar">📖</div><div><div class="msg-bubble">Hola! Soy el asistente del libro de memorias de tu papá 💙<br><br>Podés preguntarme cualquier cosa sobre lo que él escribió. Por ejemplo:<br>• <em>"¿Papá alguna vez fue a pescar?"</em><br>• <em>"¿Qué música le gustaba a papá?"</em><br>• <em>"¿Papá escribió algo sobre mí?"</em><br><br>Voy a buscar en sus memorias y te cuento todo lo que encontré.</div><div class="msg-time">Ahora</div></div></div>`
+    :`<div class="msg assistant"><div class="msg-avatar">📖</div><div><div class="msg-bubble">Hola! Podés preguntarme sobre tus memorias — libros, canciones, refranes, cartas... ¿Qué querés saber?</div><div class="msg-time">Ahora</div></div></div>`;
+
+  // En Modo Hijo: ocultar Nueva, Línea y Config. Dejar Memorias, Futuro y Chat.
+  const hijoOnly=['nueva','timeline','config'];
+  hijoOnly.forEach(id=>{
+    const btn=document.getElementById('tab-'+id);
+    if(btn) btn.style.display = m==='hijo' ? 'none' : 'flex';
+  });
+
+  if(m==='hijo'){
+    showTab('memorias');
+  }else{
+    showTab('nueva');
+  }
+
+  renderSuggestions();renderAll();
+}
+function renderSuggestions(){
+  const sugs=state.mode==='hijo'?SUGGESTIONS_HIJO:SUGGESTIONS_PAPA;
+  document.getElementById('chatSuggestions').innerHTML=sugs.map(s=>`<div class="suggestion-chip" onclick="useSuggestion('${s.replace(/'/g,"\\'")}')">${s}</div>`).join('');
+}
+function useSuggestion(s){document.getElementById('chatInput').value=s;sendChat();}
+function renderTypeGrid(){document.getElementById('typeGrid').innerHTML=TYPES.map(t=>`<div class="type-chip ${state.selType===t.id?'selected':''}" onclick="selType('${t.id}')"><span class="chip-icon">${t.icon}</span><span class="chip-label">${t.label}</span></div>`).join('');}
+function showTab(t){
+  ['nueva','memorias','futuro','timeline','chat','config'].forEach(id=>{
+    const content=document.getElementById('tab-content-'+id);
+    if(content)content.style.display=id===t?'block':'none';
+    const btn=document.getElementById('tab-'+id);
+    if(btn)btn.classList.toggle('active',id===t);
+  });
+  document.getElementById('mainScroll').scrollTop=0;
+  if(t==='memorias')renderMemories();
+  if(t==='timeline')renderTimeline();
+  if(t==='futuro')renderFuturo();
+  if(t==='chat'){renderSuggestions();scrollChatToBottom();}
+  if(t==='config'){renderAccessSection();updateGeminiStatus();}
+}
+
+// ===================== HELPERS =====================
+function appendUserMsg(text){const c=document.getElementById('chatMessages');const d=document.createElement('div');d.className='msg user';d.innerHTML=`<div class="msg-avatar">👤</div><div><div class="msg-bubble">${escHtml(text)}</div><div class="msg-time">${timeNow()}</div></div>`;c.appendChild(d);}
+function appendAssistantMsg(text){const c=document.getElementById('chatMessages');const d=document.createElement('div');d.className='msg assistant';const f=escHtml(text).replace(/\n/g,'<br>').replace(/"([^"]+)"/g,'<em>"$1"</em>');d.innerHTML=`<div class="msg-avatar">📖</div><div><div class="msg-bubble">${f}</div><div class="msg-time">${timeNow()}</div></div>`;c.appendChild(d);}
+function showTyping(){const c=document.getElementById('chatMessages');const d=document.createElement('div');d.className='msg assistant';d.innerHTML=`<div class="msg-avatar">📖</div><div><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;c.appendChild(d);return d;}
+function removeTyping(el){if(el&&el.parentNode)el.parentNode.removeChild(el);}
+function scrollChatToBottom(){const c=document.getElementById('chatMessages');setTimeout(()=>{c.scrollTop=c.scrollHeight;},50);}
+function chatKeydown(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}}
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,100)+'px';}
+function timeNow(){return new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});}
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fmtDate(d){if(!d)return '';try{const dt=new Date(d);if(isNaN(dt))return d;return dt.toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'});}catch(e){return d;}}
+let toastTimer=null;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  clearTimeout(toastTimer);
+  t.textContent=msg;
+  t.classList.add('show');
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ===================== EXPORT/IMPORT =====================
+function exportJSON(){
+  const data=JSON.stringify({memories:state.memories,hijoEmail:state.hijoEmail,exportedAt:new Date().toISOString()},null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='memorias-backup.json';a.click();
+  URL.revokeObjectURL(url);
+  showToast('⬇️ Exportado');
+}
+function importJSON(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const d=JSON.parse(ev.target.result);
+      if(d.memories&&Array.isArray(d.memories)){
+        state.memories=d.memories;
+        if(d.hijoEmail)state.hijoEmail=d.hijoEmail;
+        saveToStorage();renderAll();
+        showToast('✅ Memorias importadas');
+      }else{
+        showToast('⚠️ Archivo inválido');
+      }
+    }catch(err){showToast('⚠️ Error al leer el archivo');}
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+
+// ===================== CARTAS DEL FUTURO =====================
+
+function calcUnlockDate(nacimiento, edad){
+  const d=new Date(nacimiento);
+  d.setFullYear(d.getFullYear()+parseInt(edad));
+  return d;
+}
+
+function previewFuturoFecha(){
+  const nac=document.getElementById('futuroNacimiento').value;
+  const edad=document.getElementById('futuroEdad').value;
+  const preview=document.getElementById('futuroFechaPreview');
+  if(!nac||!edad){preview.style.display='none';return;}
+  const unlock=calcUnlockDate(nac,edad);
+  const hoy=new Date();
+  const diff=unlock-hoy;
+  preview.style.display='block';
+  if(diff<=0){
+    preview.textContent='⚠️ Esa fecha ya pasó — elegí una edad mayor.';
+    preview.style.color='#EF9A9A';
+  }else{
+    const dias=Math.floor(diff/(1000*60*60*24));
+    const años=Math.floor(dias/365);
+    const mesesRest=Math.floor((dias%365)/30);
+    preview.style.color='var(--gold)';
+    preview.innerHTML=`🔮 Se desbloqueará el <strong>${unlock.toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'})}</strong><br>⏳ Faltan aproximadamente ${años > 0 ? años+' año'+(años>1?'s':'')+' y ':' '}${mesesRest} mes${mesesRest!==1?'es':''} (${dias.toLocaleString()} días)`;
+  }
+}
+
+function saveFuturo(){
+  const titulo=document.getElementById('futuroTitulo').value.trim();
+  const texto=document.getElementById('futuroTexto').value.trim();
+  const nac=document.getElementById('futuroNacimiento').value;
+  const edad=document.getElementById('futuroEdad').value;
+
+  if(!titulo){showToast('⚠️ Ponele un título a la carta');return;}
+  if(!texto){showToast('⚠️ Escribí el contenido de la carta');return;}
+  if(!nac){showToast('⚠️ Ingresá la fecha de nacimiento');return;}
+  if(!edad||edad<1){showToast('⚠️ Ingresá la edad de desbloqueo');return;}
+
+  const unlock=calcUnlockDate(nac,edad);
+  if(unlock<=new Date()){showToast('⚠️ Esa fecha ya pasó, elegí una edad mayor');return;}
+
+  const carta={
+    id:'f'+Date.now(),
+    titulo,texto,
+    nacimiento:nac,
+    edadDesbloqueo:parseInt(edad),
+    unlockDate:unlock.toISOString(),
+    creadaAt:new Date().toISOString(),
+  };
+
+  if(!state.cartasFuturo)state.cartasFuturo=[];
+  state.cartasFuturo.unshift(carta);
+  saveToStorage();
+
+  document.getElementById('futuroTitulo').value='';
+  document.getElementById('futuroTexto').value='';
+  document.getElementById('futuroNacimiento').value='';
+  document.getElementById('futuroEdad').value='';
+  document.getElementById('futuroFechaPreview').style.display='none';
+
+  renderFuturo();
+  showToast('🔏 Carta sellada y guardada');
+}
+
+function isUnlocked(carta){
+  return new Date()>=new Date(carta.unlockDate);
+}
+
+function timeLeft(carta){
+  const diff=new Date(carta.unlockDate)-new Date();
+  if(diff<=0)return null;
+  const totalDias=Math.floor(diff/(1000*60*60*24));
+  const años=Math.floor(totalDias/365);
+  const meses=Math.floor((totalDias%365)/30);
+  const dias=totalDias%30;
+  return{años,meses,dias,totalDias};
+}
+
+function renderFuturo(){
+  const cartas=state.cartasFuturo||[];
+  const formCard=document.getElementById('futuroFormCard');
+  const lista=document.getElementById('futuroList');
+
+  // En modo hijo: ocultar formulario
+  if(formCard)formCard.style.display=state.mode==='hijo'?'none':'block';
+
+  if(!cartas.length){
+    lista.innerHTML=`<div class="empty-state"><span class="empty-icon">🔮</span><div class="empty-text">${state.mode==='papa'?'No hay cartas del futuro aún. ¡Escribí la primera!':'Todavía no hay cartas del futuro para vos.'}</div></div>`;
+    return;
+  }
+
+  lista.innerHTML=cartas.map(carta=>{
+    const unlocked=isUnlocked(carta);
+    const tl=timeLeft(carta);
+    const unlockFmt=new Date(carta.unlockDate).toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'});
+
+    if(unlocked){
+      // CARTA DESBLOQUEADA
+      return `<div class="carta-futura desbloqueada">
+        <div class="carta-header">
+          <div class="carta-sello desbloqueada">💌</div>
+          <div class="carta-info">
+            <div class="carta-titulo">${carta.titulo}</div>
+            <div class="carta-estado-lbl desbloqueada">✅ Desbloqueada</div>
+            <div class="carta-fecha-unlock">Se abrió el ${unlockFmt} (a los ${carta.edadDesbloqueo} años)</div>
+          </div>
+        </div>
+        <div class="carta-body desbloqueada">
+          <div class="carta-texto">${escHtml(carta.texto)}</div>
+        </div>
+        ${state.mode==='papa'?`<div class="carta-acciones"><button class="carta-del-btn" onclick="deleteFuturo('${carta.id}')">🗑️ Eliminar</button></div>`:''}
+      </div>`;
+    }else{
+      // CARTA SELLADA
+      const countdownHtml=tl?`<div class="carta-countdown">
+        <div class="countdown-box">
+          <div class="countdown-title">⏳ Falta para el desbloqueo</div>
+          <div class="countdown-nums">
+            <div class="countdown-unit"><span class="countdown-num">${tl.años}</span><span class="countdown-lbl">años</span></div>
+            <div class="countdown-unit"><span class="countdown-num">${tl.meses}</span><span class="countdown-lbl">meses</span></div>
+            <div class="countdown-unit"><span class="countdown-num">${tl.dias}</span><span class="countdown-lbl">días</span></div>
+          </div>
+        </div>
+      </div>`:'';
+
+      // En modo hijo: mostrar sobre cerrado sin revelar nada del contenido
+      const hijoBody=state.mode==='hijo'?`<div class="carta-body" style="text-align:center;padding:20px 16px;">
+        <div style="font-size:36px;margin-bottom:8px;">🔒</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.6;">Esta carta está sellada.<br>Se abrirá cuando cumplas <strong style="color:#C4B5FD;">${carta.edadDesbloqueo} años</strong><br><span style="font-size:11px;">(el ${unlockFmt})</span></div>
+      </div>`:'';
+
+      const papaBody=state.mode==='papa'?`<div class="carta-body" style="padding:10px 16px 14px;">
+        <div style="font-size:11px;color:#A78BFA;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px;">Contenido (solo visible para papá)</div>
+        <div class="carta-texto" style="color:var(--muted2);font-size:13px;">${escHtml(carta.texto.substring(0,120))}${carta.texto.length>120?'...':''}</div>
+      </div>`:'';
+
+      return `<div class="carta-futura sellada">
+        <div class="carta-header">
+          <div class="carta-sello sellada">🔮</div>
+          <div class="carta-info">
+            <div class="carta-titulo">${state.mode==='hijo'?'Una carta especial de papá 💜':carta.titulo}</div>
+            <div class="carta-estado-lbl sellada">🔏 Sellada — se abre a los ${carta.edadDesbloqueo} años</div>
+            <div class="carta-fecha-unlock">Fecha de apertura: ${unlockFmt}</div>
+          </div>
+        </div>
+        ${countdownHtml}
+        ${hijoBody}
+        ${papaBody}
+        ${state.mode==='papa'?`<div class="carta-acciones"><button class="carta-del-btn" onclick="deleteFuturo('${carta.id}')">🗑️ Eliminar</button></div>`:''}
+      </div>`;
+    }
+  }).join('');
+}
+
+function deleteFuturo(id){
+  if(!confirm('¿Eliminar esta carta del futuro?'))return;
+  state.cartasFuturo=state.cartasFuturo.filter(c=>c.id!==id);
+  saveToStorage();renderFuturo();showToast('🗑️ Carta eliminada');
+}
+
+init();
+</script>
+</body>
+</html>
